@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ali — Software Developer (ezwins)</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyan: {
+                            400: '#00e5ff',
+                            500: '#00b4d8',
+                            600: '#0077b6',
+                        },
+                        navy: {
+                            900: '#030712',
+                            800: '#0b1329',
+                            700: '#111c38',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts & Lucide Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Strict Black, Dark Blue, White & Cyan Palette */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #030712, #0b1329, #030712);
+            --card-glass: rgba(11, 19, 41, 0.7);
+            --card-border: rgba(0, 229, 255, 0.18);
+            --card-shadow: 0 8px 32px 0 rgba(0, 229, 255, 0.08);
+            --text-main: #ffffff;
+            --text-sub: #94a3b8;
+            --heading-color: #ffffff;
+        }
+
+        /* Soft, Eye-Friendly Light Mode */
+        .light {
+            --bg-gradient: linear-gradient(135deg, #e2e8f0, #cbd5e1, #e2e8f0);
+            --card-glass: rgba(255, 255, 255, 0.88);
+            --card-border: rgba(15, 23, 42, 0.18);
+            --card-shadow: 0 8px 24px 0 rgba(0, 0, 0, 0.08);
+            --text-main: #1e293b;
+            --text-sub: #334155;
+            --heading-color: #0f172a;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-size: 200% 200%;
+            animation: gradientShift 18s ease infinite;
+            color: var(--text-main);
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--heading-color);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Responsive Glass Cards */
+        .glass-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            box-shadow: var(--card-shadow);
+            border-radius: 1.25rem;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        @media (min-width: 768px) {
+            .glass-card:hover {
+                border-color: rgba(0, 229, 255, 0.4);
+                box-shadow: 0 12px 32px 0 rgba(0, 229, 255, 0.15);
+            }
+        }
+
+        /* Scroll Reveal Effect */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Animated Progress Bar */
+        .progress-bar-fill {
+            transition: width 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+            background: linear-gradient(90deg, #00e5ff, #0077b6);
+        }
+
+        /* Animated Suffix Cursor */
+        #animated-suffix::after {
+            content: '_';
+            animation: blink 0.9s infinite;
+            color: #00e5ff;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Smooth Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030712;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 229, 255, 0.3);
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 229, 255, 0.6);
+        }
+
+        .touch-active:active {
+            transform: scale(0.97);
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-cyan-400 selection:text-black">
+
+    <!-- Interactive Ambient Canvas Particles -->
+    <canvas id="hero-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-40"></canvas>
+
+    <div class="relative z-10 min-h-screen flex flex-col justify-between">
+        
+        <!-- Header Navigation -->
+        <header id="header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+            <nav class="container mx-auto max-w-6xl px-4 lg:px-8 py-3 sm:py-5">
+                <div class="glass-card flex justify-between items-center px-6 py-3.5">
+                    <a href="#hero" class="text-xl sm:text-2xl font-black tracking-wider flex items-center gap-1 font-mono">
+                        <span class="text-cyan-400">&lt;</span>ezwins<span id="animated-suffix"></span><span class="text-cyan-400">&gt;</span>
+                    </a>
+
+                    <!-- Desktop Links -->
+                    <div class="hidden md:flex items-center space-x-8 text-sm lg:text-base font-medium">
+                        <a href="#about" class="hover:text-cyan-400 transition-colors">About</a>
+                        <a href="#stack" class="hover:text-cyan-400 transition-colors">Skills</a>
+                        <a href="#projects" class="hover:text-cyan-400 transition-colors">Current Projects</a>
+                        <a href="#contact" class="bg-cyan-400 hover:bg-cyan-500 text-slate-950 font-bold py-2.5 px-6 rounded-full transition-all shadow-lg shadow-cyan-400/20 active:scale-95 hover:scale-105">
+                            Say Hello
+                        </a>
+                        <button id="theme-toggle" class="glass-card p-2.5 rounded-full text-cyan-400 hover:text-white transition-all active:scale-90 hover:scale-110" aria-label="Toggle Theme">
+                            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                        </button>
+                    </div>
+
+                    <!-- Mobile Navigation Trigger -->
+                    <div class="flex items-center gap-3 md:hidden">
+                        <button id="theme-toggle-mobile" class="glass-card p-2 rounded-lg text-cyan-400 touch-active" aria-label="Toggle Mobile Theme">
+                            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+                            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+                        </button>
+                        <button id="mobile-menu-button" class="glass-card p-2 touch-active" aria-label="Open Navigation Menu">
+                            <i data-lucide="menu" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Mobile Menu Dropdown -->
+            <div id="mobile-menu" class="hidden md:hidden container mx-auto max-w-6xl px-4">
+                <div class="glass-card mt-2 p-5 flex flex-col space-y-4 text-center font-medium shadow-2xl">
+                    <a href="#about" class="mobile-link py-2 hover:text-cyan-400 transition-colors">About</a>
+                    <a href="#stack" class="mobile-link py-2 hover:text-cyan-400 transition-colors">Skills</a>
+                    <a href="#projects" class="mobile-link py-2 hover:text-cyan-400 transition-colors">Current Projects</a>
+                    <a href="#contact" class="mobile-link bg-cyan-400 text-slate-950 font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-cyan-400/20">
+                        Say Hello
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto max-w-6xl px-4 lg:px-8 pt-32 sm:pt-40 lg:pt-48">
+
+            <!-- Hero Section -->
+            <section id="hero" class="min-h-[60vh] lg:min-h-[70vh] flex items-center py-8">
+                <div class="glass-card w-full p-6 sm:p-10 lg:p-16 text-left relative overflow-hidden">
+                    <div class="absolute -right-20 -top-20 w-96 h-96 bg-cyan-400/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                    <!-- Warm Welcome Badge -->
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-400/10 border border-cyan-400/30 text-cyan-400 text-xs sm:text-sm font-mono mb-6">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+                        Hey there! Welcome to my space.
+                    </div>
+
+                    <h1 class="text-4xl sm:text-6xl lg:text-7xl xl:text-8xl font-extrabold tracking-tight mb-6 leading-tight">
+                        Ali
+                        <span class="block text-2xl sm:text-4xl lg:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-300 to-white mt-3">
+                            Software Developer & Creative Coder
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-xl lg:text-2xl max-w-3xl font-normal mb-10 leading-relaxed opacity-90">
+                        I turn ideas into clean code. From responsive web apps and mobile interfaces to custom automation and interactive canvas tools, I build software that just works.
+                    </p>
+
+                    <!-- Hero Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-4 lg:gap-6">
+                        <a href="#projects" class="inline-flex items-center gap-2.5 bg-cyan-400 hover:bg-cyan-500 text-slate-950 font-bold py-3.5 px-8 rounded-xl transition-all shadow-lg shadow-cyan-400/25 active:scale-95 hover:scale-105 text-base sm:text-lg">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i> See What I'm Building
+                        </a>
+                        <a href="https://discord.gg/hE8EyYZKFZ" target="_blank" rel="noopener" class="inline-flex items-center gap-2.5 glass-card border border-cyan-400/40 hover:border-cyan-400 font-semibold py-3.5 px-8 rounded-xl transition-all active:scale-95 hover:scale-105 text-base sm:text-lg">
+                            <i data-lucide="message-circle" class="w-5 h-5 text-cyan-400"></i> Drop into Discord
+                        </a>
+                    </div>
+
+                    <!-- Direct Contact Quick Links -->
+                    <div class="mt-12 pt-8 border-t border-white/10 flex flex-wrap items-center gap-6">
+                        <span class="text-xs uppercase tracking-wider font-mono opacity-60">Quick Contact:</span>
+                        <a href="https://discord.gg/hE8EyYZKFZ" target="_blank" rel="noopener" class="glass-card px-4 py-2.5 rounded-lg text-sm sm:text-base flex items-center gap-2 hover:text-cyan-400 transition-all hover:scale-105 touch-active">
+                            <i data-lucide="disc" class="w-4 h-4 text-cyan-400"></i> Discord Server
+                        </a>
+                        <a href="https://api.whatsapp.com/send/?phone=212602826703" target="_blank" rel="noopener" class="glass-card px-4 py-2.5 rounded-lg text-sm sm:text-base flex items-center gap-2 hover:text-cyan-400 transition-all hover:scale-105 touch-active">
+                            <i data-lucide="phone" class="w-4 h-4 text-cyan-400"></i> +212 602-826703
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- About Section -->
+            <section id="about" class="py-16 lg:py-24 reveal-on-scroll">
+                <div class="glass-card p-6 sm:p-12 lg:p-16">
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="p-3 rounded-xl bg-cyan-400/10 border border-cyan-400/20 text-cyan-400">
+                            <i data-lucide="smile" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold">A Little About Me</h2>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 text-base sm:text-lg lg:text-xl leading-relaxed opacity-90">
+                        <div>
+                            Hi, I'm <strong class="font-semibold text-cyan-400">Ali</strong> (known online as <span class="font-mono text-cyan-300">ezwins</span>). I'm a developer who genuinely loves taking complex problems and turning them into simple, beautiful digital tools.
+                            <br><br>
+                            I don't believe in using generic templates or copy-pasting solutions. Every project I craft gets full attention to detail, smooth user feedback, and clean, readable code under the hood.
+                        </div>
+                        <div>
+                            My daily toolbelt includes everything from React, Node.js, and TypeScript to mobile Android builds, Puppeteer automation scripts, and custom interactive canvas rendering.
+                            <br><br>
+                            Whether I'm writing backend APIs, automating tasks, or designing responsive frontends, I aim for real quality and code that actually serves a purpose.
+                        </div>
+                    </div>
+
+                    <!-- Friendly Skill Highlights -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 lg:gap-6 mt-10 pt-10 border-t border-white/10">
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/10 transition-all hover:border-cyan-400/40">
+                            <div class="text-2xl sm:text-3xl lg:text-4xl font-bold font-mono text-cyan-400">01.</div>
+                            <div class="text-xs sm:text-sm lg:text-base font-medium mt-2">Web Design & Code</div>
+                        </div>
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/10 transition-all hover:border-cyan-400/40">
+                            <div class="text-2xl sm:text-3xl lg:text-4xl font-bold font-mono text-cyan-400">02.</div>
+                            <div class="text-xs sm:text-sm lg:text-base font-medium mt-2">Mobile Apps</div>
+                        </div>
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/10 transition-all hover:border-cyan-400/40">
+                            <div class="text-2xl sm:text-3xl lg:text-4xl font-bold font-mono text-cyan-400">03.</div>
+                            <div class="text-xs sm:text-sm lg:text-base font-medium mt-2">Canvas & Interactive Graphics</div>
+                        </div>
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/10 transition-all hover:border-cyan-400/40">
+                            <div class="text-2xl sm:text-3xl lg:text-4xl font-bold font-mono text-cyan-400">04.</div>
+                            <div class="text-xs sm:text-sm lg:text-base font-medium mt-2">Smart Automation</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Technical Stack & Interactive Progress -->
+            <section id="stack" class="py-16 lg:py-24 reveal-on-scroll">
+                <div class="glass-card p-6 sm:p-12 lg:p-16">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-10">
+                        <div>
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="p-3 rounded-xl bg-cyan-400/10 border border-cyan-400/20 text-cyan-400">
+                                    <i data-lucide="wrench" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                                </div>
+                                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold">My Technical Stack</h2>
+                            </div>
+                            <p class="text-sm sm:text-base lg:text-lg opacity-70">Technologies and tools I work with every day.</p>
+                        </div>
+
+                        <!-- Skill Category Filters -->
+                        <div id="skill-filters" class="flex flex-wrap gap-2.5">
+                            <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-mono border border-cyan-400 bg-cyan-400/20 text-cyan-300 transition-all">All</button>
+                            <button data-filter="web" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono border border-white/10 bg-white/5 opacity-80 hover:border-cyan-400/50 transition-all">Web & Mobile</button>
+                            <button data-filter="backend" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono border border-white/10 bg-white/5 opacity-80 hover:border-cyan-400/50 transition-all">Backend & APIs</button>
+                            <button data-filter="graphics" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono border border-white/10 bg-white/5 opacity-80 hover:border-cyan-400/50 transition-all">Graphics & Automation</button>
+                        </div>
+                    </div>
+
+                    <!-- Skills Progress Grid -->
+                    <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
+                        
+                        <!-- JavaScript / TypeScript -->
+                        <div class="skill-item" data-category="web">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="code" class="w-4 h-4 text-cyan-400"></i> JavaScript / TypeScript
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">95%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="95" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- React -->
+                        <div class="skill-item" data-category="web">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="layout" class="w-4 h-4 text-cyan-400"></i> React Framework
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">92%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="92" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Node.js & Express -->
+                        <div class="skill-item" data-category="backend">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="server" class="w-4 h-4 text-cyan-400"></i> Node.js & Express APIs
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">88%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="88" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Android Development -->
+                        <div class="skill-item" data-category="web">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="smartphone" class="w-4 h-4 text-cyan-400"></i> Android Development
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">85%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="85" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Canvas / Graphics / CesiumJS -->
+                        <div class="skill-item" data-category="graphics">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="box" class="w-4 h-4 text-cyan-400"></i> Canvas APIs & CesiumJS
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">90%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="90" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Puppeteer Automation -->
+                        <div class="skill-item" data-category="graphics">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="bot" class="w-4 h-4 text-cyan-400"></i> Puppeteer Automation
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">94%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="94" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Firebase -->
+                        <div class="skill-item" data-category="backend">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="database" class="w-4 h-4 text-cyan-400"></i> Firebase Backend & Realtime DB
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">87%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="87" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Django -->
+                        <div class="skill-item" data-category="backend">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="terminal" class="w-4 h-4 text-cyan-400"></i> Django Framework
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">82%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="82" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- HTML & CSS / Tailwind -->
+                        <div class="skill-item" data-category="web">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="layers" class="w-4 h-4 text-cyan-400"></i> HTML5 / CSS3 / Tailwind
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">96%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="96" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Google Maps APIs -->
+                        <div class="skill-item" data-category="graphics">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-semibold text-sm sm:text-base lg:text-lg flex items-center gap-2">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-cyan-400"></i> Google Maps APIs
+                                </span>
+                                <span class="font-mono text-cyan-400 text-sm sm:text-base font-bold">89%</span>
+                            </div>
+                            <div class="w-full bg-black/20 dark:bg-white/10 rounded-full h-3 sm:h-3.5 overflow-hidden p-0.5 border border-white/5">
+                                <div class="progress-bar-fill h-full rounded-full" data-width="89" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Active Works Section -->
+            <section id="projects" class="py-16 lg:py-24 reveal-on-scroll">
+                <div class="glass-card p-6 sm:p-12 lg:p-16">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="p-3 rounded-xl bg-cyan-400/10 border border-cyan-400/20 text-cyan-400">
+                            <i data-lucide="rocket" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold">What I'm Working On</h2>
+                    </div>
+                    <p class="text-sm sm:text-base lg:text-lg opacity-70 mb-10">Current live projects and active build statuses.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+                        
+                        <!-- Kick Streamer Work -->
+                        <div class="glass-card p-8 lg:p-10 hover:-translate-y-2 transition-all duration-300">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="p-3 rounded-xl bg-cyan-400/10 text-cyan-400">
+                                    <i data-lucide="tv" class="w-6 h-6"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-mono px-3.5 py-1.5 rounded-full bg-cyan-400/10 border border-cyan-400/30 text-cyan-400">In Progress</span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl lg:text-3xl font-bold font-mono">A Streamer Kick Web Page</h3>
+                        </div>
+
+                        <!-- Discord Server Work -->
+                        <div class="glass-card p-8 lg:p-10 hover:-translate-y-2 transition-all duration-300">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="p-3 rounded-xl bg-cyan-400/10 text-cyan-400">
+                                    <i data-lucide="shield-check" class="w-6 h-6"></i>
+                                </span>
+                                <span class="text-xs sm:text-sm font-mono px-3.5 py-1.5 rounded-full bg-cyan-400/10 border border-cyan-400/30 text-cyan-400">In Contract</span>
+                            </div>
+                            <h3 class="text-xl sm:text-2xl lg:text-3xl font-bold font-mono">A Discord Server Web Contract</h3>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section id="contact" class="py-16 lg:py-24 reveal-on-scroll">
+                <div class="glass-card max-w-4xl mx-auto p-8 sm:p-12 lg:p-16 text-center relative overflow-hidden">
+                    <div class="absolute -top-24 -right-24 w-60 h-60 bg-cyan-400/10 rounded-full blur-2xl"></div>
+                    
+                    <div class="inline-flex p-3.5 rounded-2xl bg-cyan-400/10 text-cyan-400 mb-6 border border-cyan-400/20">
+                        <i data-lucide="message-square" class="w-8 h-8 sm:w-10 sm:h-10"></i>
+                    </div>
+
+                    <h2 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold mb-4">Let's Connect</h2>
+                    <p class="text-base sm:text-lg lg:text-xl mb-10 max-w-xl mx-auto opacity-80">
+                        Got a question, want to work together, or just want to talk code? Feel free to message me directly.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+                        <a href="https://api.whatsapp.com/send/?phone=212602826703" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-cyan-400 hover:bg-cyan-500 text-slate-950 font-bold py-4 px-9 rounded-xl transition-all shadow-xl shadow-cyan-400/20 hover:scale-105 active:scale-95 text-base sm:text-lg">
+                            <i data-lucide="phone" class="w-5 h-5"></i> WhatsApp (+212 602-826703)
+                        </a>
+                        <a href="https://discord.gg/hE8EyYZKFZ" target="_blank" rel="noopener" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 glass-card border border-cyan-400/40 hover:border-cyan-400 font-semibold py-4 px-9 rounded-xl transition-all hover:scale-105 active:scale-95 text-base sm:text-lg">
+                            <i data-lucide="disc" class="w-5 h-5 text-cyan-400"></i> Join Discord Server
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="container mx-auto max-w-6xl px-4 lg:px-8 py-8 mt-12 text-center border-t border-white/10">
+            <p class="text-sm sm:text-base font-mono opacity-70">
+                Coming Soon Pages
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // Lucide Icons Render
+        lucide.createIcons();
+
+        // Mobile Menu Toggle
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Smart Header Auto-Hide
+        let lastScrollTop = 0;
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            if (scrollTop > lastScrollTop && scrollTop > header.offsetHeight + 20) {
+                header.style.transform = 'translateY(-120%)';
+            } else {
+                header.style.transform = 'translateY(0)';
+            }
+            lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
+        });
+
+        // Typing Effect Loop (ezwins suffix)
+        document.addEventListener('DOMContentLoaded', () => {
+            const animatedSuffixElement = document.getElementById('animated-suffix');
+            const suffixes = ['dev', 'apps', 'web', 'tools', 'code'];
+            let suffixIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+
+            function typeEffect() {
+                const currentSuffix = suffixes[suffixIndex];
+                let typeDelay = isDeleting ? 80 : 140;
+
+                if (isDeleting) {
+                    animatedSuffixElement.textContent = currentSuffix.substring(0, charIndex - 1);
+                    charIndex--;
+                } else {
+                    animatedSuffixElement.textContent = currentSuffix.substring(0, charIndex + 1);
+                    charIndex++;
+                }
+
+                if (!isDeleting && charIndex === currentSuffix.length) {
+                    isDeleting = true;
+                    typeDelay = 2200;
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    suffixIndex = (suffixIndex + 1) % suffixes.length;
+                    typeDelay = 400;
+                }
+
+                setTimeout(typeEffect, typeDelay);
+            }
+
+            typeEffect();
+        });
+
+        // Intersection Observer for Reveal & Skill Progress Animations
+        const animatedElements = document.querySelectorAll('.reveal-on-scroll');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    
+                    const progressBars = entry.target.querySelectorAll('.progress-bar-fill');
+                    progressBars.forEach(bar => {
+                        const targetWidth = bar.getAttribute('data-width');
+                        if (targetWidth) {
+                            bar.style.width = targetWidth + '%';
+                        }
+                    });
+                }
+            });
+        }, { threshold: 0.15 });
+
+        animatedElements.forEach(element => { observer.observe(element); });
+
+        // Theme Toggle Functionality
+        const toggleTheme = () => {
+            document.documentElement.classList.toggle('dark');
+            document.documentElement.classList.toggle('light');
+        };
+
+        document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+        document.getElementById('theme-toggle-mobile')?.addEventListener('click', toggleTheme);
+
+        // Technical Skill Filtering
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const skillItems = document.querySelectorAll('.skill-item');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => {
+                    b.classList.remove('active', 'border-cyan-400', 'bg-cyan-400/20', 'text-cyan-300');
+                    b.classList.add('border-white/10', 'bg-white/5');
+                });
+
+                btn.classList.add('active', 'border-cyan-400', 'bg-cyan-400/20', 'text-cyan-300');
+                btn.classList.remove('border-white/10', 'bg-white/5');
+
+                const filter = btn.getAttribute('data-filter');
+
+                skillItems.forEach(item => {
+                    if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                        item.style.display = 'block';
+                        setTimeout(() => {
+                            item.style.opacity = '1';
+                            item.style.transform = 'scale(1)';
+                        }, 50);
+                    } else {
+                        item.style.opacity = '0';
+                        item.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            item.style.display = 'none';
+                        }, 200);
+                    }
+                });
+            });
+        });
+
+        // Ambient Canvas Particles Background
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.4;
+                this.speedY = (Math.random() - 0.5) * 0.4;
+                this.alpha = Math.random() * 0.4 + 0.1;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(0, 229, 255, ${this.alpha})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.floor((canvas.width * canvas.height) / 22000);
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        initParticles();
+        animateParticles();
+    </script>
+</body>
+</html>
